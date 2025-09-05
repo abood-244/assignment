@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلسطين في القلب</title>
+    <!-- خطوط عربية أنيقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --color-red: #EE2936;
+            --color-green: #007A3D;
+            --color-white: #FFFFFF;
+            --color-black: #000000;
+        }
+
+        body {
+            font-family: 'Amiri', serif;
+            color: var(--color-black);
+            background-color: #f0f0f0;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        /* Parallax effect */
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: relative;
+        }
+
+        .parallax-1 { 
+  background: url('https://www.aljazeera.net/wp-content/uploads/2018/04/875d0aa3-4fcc-4ed9-a7df-87782d1e31e1.jpeg?resize=1200%2C675') center/cover no-repeat;
+
+            
+        }        
+
+        .parallax-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5); /* Semi-transparent black overlay */
+            pointer-events: none;
+        }
+
+        /* Flag animations */
+        .palestine-flag {
+            width: 150px;
+            height: 75px;
+            position: relative;
+            transform: scale(1.1);
+            transition: transform 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .palestine-flag:hover {
+            transform: scale(1.2);
+        }
+        .palestine-flag-black, .palestine-flag-white, .palestine-flag-green {
+            height: 33.33%;
+        }
+        .palestine-flag-black { background-color: var(--color-black); }
+        .palestine-flag-white { background-color: var(--color-white); }
+        .palestine-flag-green { background-color: var(--color-green); }
+        .palestine-flag-red-triangle {
+            width: 0;
+            height: 0;
+            border-top: 37.5px solid transparent;
+            border-bottom: 37.5px solid transparent;
+            border-right: 75px solid var(--color-red);
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .quote-anim {
+            animation: fadeInOut 10s infinite;
+        }
+
+        /* Message box for flag click */
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 2rem;
+            background-color: var(--color-black);
+            color: var(--color-white);
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Modal styles - Kept for future use if needed, but not used in this version */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 20px;
+            border-radius: 1rem;
+            max-width: 800px;
+            margin: auto;
+            animation-name: animatetop;
+            animation-duration: 0.4s
+        }
+        
+        @keyframes animatetop {
+            from {top:-300px; opacity:0} 
+            to {top:0; opacity:1}
+        }
+
+        .close-btn {
+            color: #aaaaaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Audio Player -->
+    <audio id="national-anthem" src="https://ia800407.us.archive.org/34/items/Mawtini/Mawtini.mp3" loop></audio>
+    <div class="fixed top-4 right-4 z-50">
+        <button id="audio-control" class="bg-gray-800 text-white p-3 rounded-full shadow-lg hover:bg-gray-700 transition">
+            <i class="fas fa-play" id="audio-icon"></i>
+        </button>
+    </div>
+
+    <!-- Main Header & Hero Section -->
+    <header class="h-screen w-full flex items-center justify-center text-center text-white parallax parallax-1">
+        <div class="parallax-overlay"></div>
+        <div class="relative z-10 bg-black/50 p-8 rounded-lg">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">فلسطين في القلب</h1>
+            <p class="text-xl md:text-2xl font-light leading-relaxed mb-8">
+                أرض الزيتون والصمود، أرض الحق والعودة.
+            </p>
+            <div class="w-full flex items-center justify-center">
+                <div id="palestine-flag" class="palestine-flag shadow-2xl">
+                    <div class="flex flex-col h-full">
+                        <div class="palestine-flag-black"></div>
+                        <div class="palestine-flag-white"></div>
+                        <div class="palestine-flag-green"></div>
+                    </div>
+                    <div class="palestine-flag-red-triangle"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Emotional Quotes Section -->
+    <section id="quotes" style="background-color: white;" class="relative py-16 text-center text-white parallax parallax-2 overflow-hidden">
+        <div class="parallax-overlay"></div>
+        <div class="relative z-10 px-4">
+            <p id="quote-text" class="text-2xl md:text-3xl font-light quote-anim px-4 max-w-4xl mx-auto text-shadow-lg"></p>
+            <!-- New buttons for Gemini API integration -->
+            <div class="mt-8 flex justify-center space-x-4">
+                <button id="generate-quote-btn" class="bg-green-600 text-white py-3 px-6 rounded-full shadow-lg hover:bg-green-700 transition-colors">
+                    ✨ اقتباس جديد
+                </button>
+                <button id="play-quote-btn" class="bg-red-600 text-white py-3 px-6 rounded-full shadow-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-8">
+        <p>&copy; 2025 فلسطين في القلب. كل الحقوق محفوظة.</p>
+    </footer>
+
+    <div id="freedom-message-box" class="message-box">
+        <p>Free Palastine <br>من النهر الى البحر</p>
+    </div>
+
+    <script>
+        const quotes = [
+            "لن يرهبنا الموت، فالطريق إلى فلسطين هو طريق الشهداء.",
+            "أرض غزة حرة، وشعبها أبداً لن ينحني.",
+            "في كل قطرة دم شهيد، قصة وطن ينبض بالحياة.",
+            "القدس لنا، والعودة حق لا يسقط بالتقادم.",
+            "كل مقاومة هي بذرة نصر، وسوف ننتصر.",
+            "الصمود هو لغتنا، والمقاومة هي عنواننا."
+        ];
+        
+        const quoteElement = document.getElementById('quote-text');
+        const generateQuoteBtn = document.getElementById('generate-quote-btn');
+        const playQuoteBtn = document.getElementById('play-quote-btn');
+        let currentQuoteIndex = 0;
+        let isStaticQuote = true;
+        let speechAudio = null;
+
+        // Function to update the quote from the hardcoded array
+        function updateStaticQuote() {
+            quoteElement.textContent = quotes[currentQuoteIndex];
+            currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+        }
+
+        // Initial quote update and interval for rotation
+        updateStaticQuote();
+        setInterval(() => {
+            if (isStaticQuote) {
+                updateStaticQuote();
+            }
+        }, 10000); // Change quote every 10 seconds
+
+        // Audio control
+        const audio = document.getElementById('national-anthem');
+        const audioControl = document.getElementById('audio-control');
+        const audioIcon = document.getElementById('audio-icon');
+        let isPlaying = false;
+
+        audioControl.addEventListener('click', () => {
+            if (isPlaying) {
+                audio.pause();
+                audioIcon.classList.remove('fa-pause');
+                audioIcon.classList.add('fa-play');
+            } else {
+                audio.play().catch(error => {
+                    console.log('Error playing audio:', error);
+                });
+                audioIcon.classList.remove('fa-play');
+                audioIcon.classList.add('fa-pause');
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // Flag click effect
+        const flag = document.getElementById('palestine-flag');
+        const freedomMessageBox = document.getElementById('freedom-message-box');
+
+        flag.addEventListener('click', () => {
+            freedomMessageBox.style.opacity = '1';
+            setTimeout(() => {
+                freedomMessageBox.style.opacity = '0';
+            }, 2000); // Hide after 2 seconds
+        });
+        
+        /**
+         * Converts a Base64 string to an ArrayBuffer.
+         * @param {string} base64 The Base64 encoded string.
+         * @returns {ArrayBuffer} The decoded ArrayBuffer.
+         */
+        const base64ToArrayBuffer = (base64) => {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        };
+
+        /**
+         * Converts raw PCM audio data to a WAV Blob.
+         * @param {Int16Array} pcmData The PCM audio data.
+         * @param {number} sampleRate The sample rate of the audio.
+         * @returns {Blob} The WAV audio Blob.
+         */
+        const pcmToWav = (pcmData, sampleRate) => {
+            const numChannels = 1;
+            const sampleRateHz = sampleRate;
+            const bytesPerSample = 2; // 16-bit PCM
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRateHz * numChannels * bytesPerSample;
+            const dataSize = pcmData.length * bytesPerSample;
+
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            // RIFF chunk
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(view, 8, 'WAVE');
+
+            // fmt chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM format
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRateHz, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+
+            // data chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, dataSize, true);
+            
+            // Write PCM data
+            let offset = 44;
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true);
+                offset += 2;
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        };
+        
+        const writeString = (view, offset, string) => {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        };
+
+        // Call Gemini API to generate a new quote
+        generateQuoteBtn.addEventListener('click', async () => {
+            isStaticQuote = false;
+            quoteElement.textContent = '...جاري إنشاء اقتباس جديد';
+            playQuoteBtn.disabled = true;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const systemPrompt = "أنت محفز، ومصدر للإلهام، ومتمكن من اللغة العربية الفصيحة. مهمتك هي كتابة اقتباسات عميقة ومؤثرة عن الصمود، الأمل، التضحية، والحب للوطن، مع التركيز على فلسطين وغزة. يجب أن تكون الاقتباسات قصيرة، بليغة، ومباشرة. تجنب ذكر أي أسماء لأشخاص أو جماعات، وركز على المفاهيم الوطنية والإنسانية العامة. كل اقتباس يجب أن يكون فريدًا ومُلهمًا.";
+            const userQuery = "اكتب اقتباسًا جديدًا ومُلهمًا عن الصمود الفلسطيني.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const newQuote = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (newQuote) {
+                    quoteElement.textContent = newQuote;
+                    playQuoteBtn.disabled = false;
+                } else {
+                    quoteElement.textContent = "عذراً، لم أستطع توليد اقتباس. يرجى المحاولة مرة أخرى.";
+                    playQuoteBtn.disabled = true;
+                }
+            } catch (error) {
+                console.error('Error generating quote:', error);
+                quoteElement.textContent = "حدث خطأ أثناء الاتصال. يرجى التحقق من اتصالك بالإنترنت.";
+                playQuoteBtn.disabled = true;
+            }
+        });
+
+        // Call Gemini TTS API to play the current quote
+        playQuoteBtn.addEventListener('click', async () => {
+            if (speechAudio && !speechAudio.paused) {
+                speechAudio.pause();
+                return;
+            }
+            
+            playQuoteBtn.disabled = true;
+            const quoteText = quoteElement.textContent;
+            
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: quoteText }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Kore" }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                const audioData = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                const mimeType = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    speechAudio = new Audio(audioUrl);
+                    speechAudio.play().catch(error => {
+                        console.error("Error playing audio:", error);
+                    });
+                } else {
+                    console.error("No audio data received from API.");
+                }
+            } catch (error) {
+                console.error('Error with TTS API:', error);
+            } finally {
+                playQuoteBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
